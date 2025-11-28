@@ -1,0 +1,41 @@
+services:
+  # 1. The Database Service (MySQL)
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      # These must match what you put in settings.py
+      MYSQL_DATABASE: product
+      MYSQL_ROOT_PASSWORD: 12345678
+    ports:
+      - "3306:3306" # This allows MySQL Workbench to connect
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # 2. Your Django App
+  eshop_gunicorn:
+    build: 
+      context: .
+    volumes: 
+      - static:/code/static
+      - media:/code/media
+    ports: 
+      - "8080:8080"
+    depends_on:
+      - db # Ensures the app waits for the database to start
+
+  # 3. Nginx Server
+  nginx:
+    build: ./nginx
+    volumes: 
+      - static:/code/static
+      - media:/code/media
+    ports:
+      - "88:88"
+    depends_on:
+      - eshop_gunicorn
+
+volumes:
+  static:
+  media:
+  db_data: # Stores the database files permanently
